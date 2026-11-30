@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projectile Lab in 6 Languages | Amer Karim</title>
+<style>
+:root{--bg:#0b1020;--card:#131a33;--ink:#e8ecff;--mut:#9aa6cf;--a:#38bdf8;--b:#f472b6;--c:#a3e635}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#26307a55,transparent),var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid #222c55}
+header b{font-size:18px;letter-spacing:.5px}header span{color:var(--mut)}header .sp{flex:1}
+a{color:var(--a)}button{background:#1d2850;color:var(--ink);border:1px solid #33427f;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}button.p{background:var(--a);color:#04121f;border:0;font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:18px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid #232d5c;border-radius:14px;padding:16px}
+h1{margin:6px 0 4px;font-size:28px}h2{margin:0 0 8px;font-size:19px;color:var(--a)}p{margin:6px 0;color:#c7d0f2}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:14px;color:var(--mut);margin-top:10px}label output{float:right;color:var(--ink)}
+input[type=range]{width:100%}select{width:100%;background:#1d2850;color:var(--ink);border:1px solid #33427f;border-radius:8px;padding:6px}
+canvas{width:100%;background:#070b18;border-radius:10px;border:1px solid #232d5c}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid #222c55;text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut)}
+.k{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}.k div{background:#0d1430;border-radius:10px;padding:8px 12px}.k small{color:var(--mut);display:block}.k strong{font-size:20px}
+code,pre{background:#0a1028;border-radius:8px;padding:2px 6px;color:#d6defc;font-family:ui-monospace,Menlo,monospace}pre{padding:10px;overflow:auto;font-size:13px}
+.lang{display:inline-block;margin:3px 6px 3px 0;padding:3px 10px;border-radius:999px;background:#1a2552;border:1px solid #33427f;font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+</style></head><body>
+<header><b>Amer Karim</b><span>Projectile Lab in 6 Languages</span><div class="sp"></div>
+<button id="snd">Sound: on</button>
+<a href="https://github.com/amerkarim114-hab/Projectile-Lab">Code on GitHub</a></header>
+<main>
+<div class="card"><h1>One physics model, six programming languages</h1>
+<p>A ball is thrown with speed <code>v</code> at angle <code>&theta;</code> from height <code>h&#8320;</code>. Without air, <code>x = v cos&theta; &middot; t</code> and <code>y = h&#8320; + v sin&theta; &middot; t &minus; &frac12; g t&sup2;</code>. With air drag the force is <code>&minus;k |v| v</code>, so there is no simple formula and we integrate with Runge-Kutta 4 (RK4). The same code is written in Python, C++, Go, Java, JavaScript and TypeScript, and a script checks that all six print identical numbers.</p>
+<div><span class="lang">Python</span><span class="lang">C++</span><span class="lang">Go</span><span class="lang">Java</span><span class="lang">JavaScript</span><span class="lang">TypeScript</span><span class="lang">HTML + Canvas</span></div></div>
+
+<div class="card grid"><div>
+<h2>Inputs</h2>
+<label>Planet gravity<select id="pl"><option value="9.81">Earth 9.81</option><option value="1.62">Moon 1.62</option><option value="3.71">Mars 3.71</option><option value="24.79">Jupiter 24.79</option></select></label>
+<label>Speed v (m/s) <output id="ov"></output></label><input id="v" type="range" min="1" max="100" step="1" value="30">
+<label>Angle &theta; (deg) <output id="oa"></output></label><input id="a" type="range" min="1" max="89" step="1" value="45">
+<label>Start height h&#8320; (m) <output id="oh"></output></label><input id="h" type="range" min="0" max="50" step="1" value="0">
+<label>Air drag k (1/m) <output id="ok"></output></label><input id="k" type="range" min="0" max="0.02" step="0.001" value="0.005">
+<p style="margin-top:14px"><button class="p" id="go">Throw</button> <button id="rs">Reset</button></p>
+</div><div>
+<canvas id="cv" width="760" height="380"></canvas>
+<div class="k"><div><small><span class="dot" style="background:var(--c)"></span>No air: range</small><strong id="r0">-</strong></div>
+<div><small><span class="dot" style="background:var(--b)"></span>With drag: range</small><strong id="r1">-</strong></div>
+<div><small>Flight time (drag)</small><strong id="t1">-</strong></div>
+<div><small>Max height (drag)</small><strong id="m1">-</strong></div>
+<div><small>Impact speed (drag)</small><strong id="s1">-</strong></div></div>
+</div></div>
+
+<div class="card"><h2>Solver: steps for your inputs (no air)</h2><pre id="steps"></pre></div>
+
+<div class="card"><h2>Same answers in every language</h2>
+<p>These are the results the six programs print for the test cases in <code>cases.txt</code> (drag simulated with RK4, step 0.001 s). <code>run_all.sh</code> in the repository runs every program and compares them with the Python reference.</p>
+<table id="tb"><thead><tr><th>Case</th><th>Ideal range (m)</th><th>Range with drag (m)</th><th>Time (s)</th><th>Max height (m)</th><th>Impact speed (m/s)</th></tr></thead><tbody></tbody></table></div>
+
+<div class="card"><h2>How to run it</h2><pre>sh run_all.sh      # Python, C++, Go, Java, JavaScript and TypeScript, then compares outputs
+python3 python/projectile.py cases.txt
+g++ -O2 -o projectile cpp/projectile.cpp &amp;&amp; ./projectile cases.txt
+cd go &amp;&amp; go run main.go ../cases.txt
+java java/Projectile.java cases.txt
+node js/projectile.js cases.txt</pre><p>Built by Amer Karim with HTML, CSS, JavaScript, Python, C++, Go, Java and TypeScript.</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DT=0.002;
+function deriv(s,g,k){const sp=Math.hypot(s[2],s[3]);return[s[2],s[3],-k*sp*s[2],-g-k*sp*s[3]]}
+function add(s,d,h){return s.map((x,i)=>x+h*d[i])}
+function path(v,ang,h0,g,k){const a=ang*Math.PI/180;let s=[0,h0,v*Math.cos(a),v*Math.sin(a)],t=0,hm=h0;const pts=[[0,h0,0]];
+ for(;;){const k1=deriv(s,g,k),k2=deriv(add(s,k1,DT/2),g,k),k3=deriv(add(s,k2,DT/2),g,k),k4=deriv(add(s,k3,DT),g,k);
+  const n=s.map((x,j)=>x+DT/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));
+  if(n[1]<0){const f=s[1]/(s[1]-n[1]);const x=s[0]+f*(n[0]-s[0]),vx=s[2]+f*(n[2]-s[2]),vy=s[3]+f*(n[3]-s[3]);pts.push([x,0,t+f*DT]);return{pts,range:x,time:t+f*DT,hmax:hm,vi:Math.hypot(vx,vy)}}
+  s=n;t+=DT;if(s[1]>hm)hm=s[1];pts.push([s[0],s[1],t])}}
+function ideal(v,ang,h0,g){const a=ang*Math.PI/180,vx=v*Math.cos(a),vy=v*Math.sin(a);const t=(vy+Math.sqrt(vy*vy+2*g*h0))/g;return{vx,vy,t,range:vx*t,hmax:h0+vy*vy/(2*g)}}
+let ac=null,sound=true;
+function beep(f,d){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f;o.type='sine';gn.gain.value=.06;o.connect(gn);gn.connect(ac.destination);o.start();gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent='Sound: '+(sound?'on':'off')};
+const cv=$('cv'),cx=cv.getContext('2d');let anim=0,P0,P1,prog=1;
+function vals(){return{v:+$('v').value,a:+$('a').value,h:+$('h').value,g:+$('pl').value,k:+$('k').value}}
+function labels(){const q=vals();$('ov').textContent=q.v;$('oa').textContent=q.a;$('oh').textContent=q.h;$('ok').textContent=q.k.toFixed(3)}
+function compute(){const q=vals();labels();const I=ideal(q.v,q.a,q.h,q.g);P0=path(q.v,q.a,q.h,q.g,0);P1=path(q.v,q.a,q.h,q.g,q.k);
+ $('r0').textContent=I.range.toFixed(2)+' m';$('r1').textContent=P1.range.toFixed(2)+' m';$('t1').textContent=P1.time.toFixed(2)+' s';$('m1').textContent=P1.hmax.toFixed(2)+' m';$('s1').textContent=P1.vi.toFixed(2)+' m/s';
+ const r=x=>x.toFixed(3);
+ $('steps').textContent=`Given: v = ${q.v} m/s, theta = ${q.a} deg, h0 = ${q.h} m, g = ${q.g} m/s^2\n\n1) vx = v cos(theta) = ${q.v} x cos(${q.a}) = ${r(I.vx)} m/s\n2) vy = v sin(theta) = ${q.v} x sin(${q.a}) = ${r(I.vy)} m/s\n3) Time in air: 0 = h0 + vy t - (1/2) g t^2\n   t = (vy + sqrt(vy^2 + 2 g h0)) / g = (${r(I.vy)} + sqrt(${r(I.vy*I.vy)} + ${r(2*q.g*q.h)})) / ${q.g} = ${r(I.t)} s\n4) Range = vx t = ${r(I.vx)} x ${r(I.t)} = ${r(I.range)} m\n5) Max height = h0 + vy^2 / (2 g) = ${q.h} + ${r(I.vy*I.vy)} / ${r(2*q.g)} = ${r(I.hmax)} m\n\nWith drag k = ${q.k}: no closed formula, RK4 gives range ${r(P1.range)} m, time ${r(P1.time)} s.`}
+function draw(){const W=cv.width,H=cv.height,m=40;const xmax=Math.max(P0.range,P1.range,1)*1.08,ymax=Math.max(P0.hmax,P1.hmax,1)*1.25;
+ const sx=x=>m+x/xmax*(W-2*m),sy=y=>H-m-y/ymax*(H-2*m);cx.clearRect(0,0,W,H);
+ cx.strokeStyle='#26305f';cx.fillStyle='#7f8bb8';cx.font='12px sans-serif';cx.lineWidth=1;
+ for(let i=0;i<=5;i++){const x=xmax*i/5;cx.beginPath();cx.moveTo(sx(x),m/2);cx.lineTo(sx(x),H-m);cx.stroke();cx.fillText(x.toFixed(0)+' m',sx(x)-10,H-m+16)}
+ for(let i=0;i<=4;i++){const y=ymax*i/4;cx.beginPath();cx.moveTo(m,sy(y));cx.lineTo(W-m/2,sy(y));cx.stroke();cx.fillText(y.toFixed(0),6,sy(y)+4)}
+ cx.strokeStyle='#8fa0d8';cx.lineWidth=2;cx.beginPath();cx.moveTo(m,sy(0));cx.lineTo(W-m/2,sy(0));cx.stroke();
+ const T=Math.max(P0.time,P1.time)*prog;
+ function trace(P,col){cx.strokeStyle=col;cx.lineWidth=2.5;cx.beginPath();let last=null;P.pts.forEach((p,i)=>{if(p[2]<=T){last=p;i?cx.lineTo(sx(p[0]),sy(p[1])):cx.moveTo(sx(p[0]),sy(p[1]))}});cx.stroke();if(last){cx.fillStyle=col;cx.beginPath();cx.arc(sx(last[0]),sy(last[1]),6,0,7);cx.fill()}}
+ trace(P0,'#a3e635');trace(P1,'#f472b6')}
+function fire(){cancelAnimationFrame(anim);compute();prog=0;beep(520,.15);const t0=performance.now(),dur=Math.max(1500,Math.max(P0.time,P1.time)*600);
+ (function step(now){prog=Math.min(1,(now-t0)/dur);draw();if(prog<1)anim=requestAnimationFrame(step);else beep(240,.25)})(t0)}
+['v','a','h','k','pl'].forEach(i=>$(i).oninput=()=>{cancelAnimationFrame(anim);prog=1;compute();draw()});
+$('go').onclick=fire;$('rs').onclick=()=>{$('v').value=30;$('a').value=45;$('h').value=0;$('k').value=0.005;$('pl').value=9.81;prog=1;compute();draw()};
+const ROWS=[["30 m/s, 45 deg, no drag","91.743","91.743","4.325","22.936","30.000"],["30 m/s, 45 deg, k=0.005","91.743","68.595","3.977","19.445","23.051"],["50 m/s, 30 deg, h0=10, k=0.01","236.840","104.366","4.475","29.359","23.801"],["20 m/s, 60 deg, h0=2, no drag","36.431","36.431","3.643","17.291","20.958"],["100 m/s, 15 deg, k=0.002","509.684","316.368","4.593","26.149","54.783"],["25 m/s, 40 deg, Moon, no drag","379.941","379.941","19.839","79.702","25.000"]];
+ROWS.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=r.map(x=>'<td>'+x+'</td>').join('');$('tb').tBodies[0].appendChild(tr)});
+compute();prog=1;draw();
+</script></body></html>
