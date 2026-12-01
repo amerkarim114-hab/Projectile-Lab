@@ -57,6 +57,19 @@ g++ -O2 -o projectile cpp/projectile.cpp &amp;&amp; ./projectile cases.txt
 cd go &amp;&amp; go run main.go ../cases.txt
 java java/Projectile.java cases.txt
 node js/projectile.js cases.txt</pre><p>Built by Amer Karim with HTML, CSS, JavaScript, Python, C++, Go, Java and TypeScript.</p></div>
+<div class="card" id="physics"><h2>The physics, step by step</h2>
+<p>Without air, a ball thrown at speed v and angle &theta; from ground level follows three simple formulas:</p>
+<table style="width:100%;border-collapse:collapse"><tr><th>Quantity</th><th>Formula</th><th>30 m/s at 45&deg;</th></tr>
+<tr><td>Range</td><td>v&sup2; sin(2&theta;) / g</td><td>91.743 m</td></tr>
+<tr><td>Time of flight</td><td>2 v sin(&theta;) / g</td><td>4.325 s</td></tr>
+<tr><td>Maximum height</td><td>(v sin&theta;)&sup2; / (2g)</td><td>22.936 m</td></tr></table>
+<p>The numbers in the last column are the actual output of case 1 in <code>cases.txt</code>, printed identically by all six programs. The range is largest at 45&deg; when the ball starts at ground level, because sin(2&theta;) peaks at 1.</p>
+<h2 style="margin-top:16px">Adding air drag</h2>
+<p>With quadratic drag the deceleration is k times the speed times the velocity vector, so no closed formula exists. The code integrates the motion in small time steps with the fourth-order Runge-Kutta method (RK4), which is far more accurate than simple Euler steps at the same step size. Case 2 uses k = 0.005 and the range drops from 91.743 m to 68.595 m, the flight time from 4.325 s to 3.977 s, and the impact speed falls to 23.051 m/s.</p>
+<h2 style="margin-top:16px">Why six languages?</h2>
+<p>Floating point can differ between languages in the last digits. Here every program prints rounded results and <code>run_all.sh</code> compares them case by case. It ends with ALL LANGUAGES AGREE only when Python, C++, Go, Java, JavaScript and TypeScript match exactly. Run it yourself and you get the same line.</p>
+<details><summary>What do the inputs mean?</summary><p>v0 is launch speed in m/s, the angle is in degrees, h0 is the starting height in metres, g is gravity (9.81 on Earth, about 1.62 on the Moon), and k is the drag constant in 1/m.</p></details>
+<details><summary>Does it save my settings?</summary><p>No data leaves your browser. The page only computes locally.</p></details></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
